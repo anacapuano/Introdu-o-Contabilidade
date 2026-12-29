@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guia interativo de estudos para a disciplina Introdução à Contabilidade.">
+  <title>Atlas Contábil | Guia de Estudos</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #111936;
+      --panel: rgba(18, 28, 57, .82);
+      --panel-solid: #121c39;
+      --panel-light: #19264c;
+      --ink: #eef2ff;
+      --muted: #a8b3d6;
+      --line: rgba(196, 208, 255, .14);
+      --accent: #a78bfa;
+      --accent-2: #67e8f9;
+      --lime: #bef264;
+      --orange: #fdba74;
+      --rose: #fda4af;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .25);
+      --radius: 24px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f7ff;
+      --bg-soft: #e9edff;
+      --panel: rgba(255, 255, 255, .86);
+      --panel-solid: #ffffff;
+      --panel-light: #f0f3ff;
+      --ink: #18213d;
+      --muted: #5f6b8e;
+      --line: rgba(24, 33, 61, .12);
+      --shadow: 0 24px 80px rgba(53, 66, 125, .14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(167, 139, 250, .22), transparent 30rem),
+        radial-gradient(circle at 95% 14%, rgba(103, 232, 249, .13), transparent 28rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      transition: background .25s ease, color .25s ease;
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: var(--accent); color: #101326; }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      border-right: 1px solid var(--line);
+      background: rgba(9, 15, 33, .55);
+      backdrop-filter: blur(18px);
+      z-index: 5;
+    }
+
+    [data-theme="light"] .sidebar { background: rgba(245, 247, 255, .72); }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 38px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 14px;
+      color: #101326;
+      background: linear-gradient(135deg, var(--lime), var(--accent-2));
+      font-weight: 900;
+      letter-spacing: -.08em;
+      box-shadow: 0 12px 30px rgba(190, 242, 100, .2);
+    }
+
+    .brand strong { display: block; font-size: 15px; letter-spacing: -.02em; }
+    .brand span { display: block; color: var(--muted); font-size: 11px; }
+
+    .nav-label {
+      margin: 0 12px 10px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .nav { display: grid; gap: 5px; }
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      transition: .2s ease;
+    }
+    .nav a:hover, .nav a.active {
+      border-color: var(--line);
+      color: var(--ink);
+      background: var(--panel-light);
+      transform: translateX(3px);
+    }
+    .nav-no { width: 22px; color: var(--accent-2); font-size: 11px; font-weight: 800; }
+
+    .sidebar-bottom {
+      position: absolute;
+      right: 20px;
+      bottom: 24px;
+      left: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .mini-progress { margin: 8px 0 16px; }
+    .mini-progress-head { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .progress-bar { height: 7px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--line); }
+    .progress-bar > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s ease; }
+
+    .main { min-width: 0; padding: 28px clamp(20px, 4vw, 64px) 70px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 34px; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .top-actions { display: flex; gap: 8px; }
+    .icon-btn, .soft-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: var(--panel);
+      transition: .2s ease;
+    }
+    .icon-btn:hover, .soft-btn:hover { border-color: rgba(167, 139, 250, .58); transform: translateY(-2px); }
+    .icon-btn { width: 40px; padding: 0; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 26px;
+    }
+
+    .hero-copy, .progress-card, .study-plan, .theme-section, .closing {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-copy { position: relative; overflow: hidden; padding: clamp(25px, 5vw, 54px); }
+    .hero-copy::after {
+      position: absolute;
+      right: -65px;
+      bottom: -100px;
+      width: 280px;
+      height: 280px;
+      border: 1px solid rgba(190, 242, 100, .35);
+      border-radius: 50%;
+      box-shadow: 0 0 0 30px rgba(190, 242, 100, .04), 0 0 0 60px rgba(190, 242, 100, .03);
+      content: "";
+    }
+
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--lime); font-size: 11px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 2px; background: currentColor; content: ""; }
+    h1 { max-width: 760px; margin: 16px 0 16px; font-size: clamp(35px, 5vw, 70px); line-height: .98; letter-spacing: -.075em; }
+    h1 em { color: var(--accent-2); font-style: normal; }
+    .hero-copy p { max-width: 650px; margin: 0; color: var(--muted); font-size: 16px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 27px; }
+    .pill { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgba(255,255,255,.035); font-size: 12px; }
+    .pill b { color: var(--ink); }
+
+    .progress-card { display: grid; place-items: center; padding: 28px 20px; text-align: center; }
+    .progress-ring {
+      display: grid;
+      width: 150px;
+      height: 150px;
+      margin: 4px auto 17px;
+      place-items: center;
+      border-radius: 50%;
+      background: conic-gradient(var(--lime) var(--progress, 0%), rgba(255,255,255,.09) 0);
+    }
+    .progress-ring::after { width: 116px; height: 116px; border-radius: 50%; background: var(--panel-solid); content: ""; }
+    .progress-value { position: absolute; z-index: 1; font-size: 30px; font-weight: 850; letter-spacing: -.08em; }
+    .progress-label { color: var(--muted); font-size: 12px; }
+    .progress-card h3 { margin: 0 0 4px; font-size: 17px; }
+    .progress-card p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .study-plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; margin: 24px 0 36px; background: var(--line); }
+    .plan-step { position: relative; min-height: 130px; padding: 20px; background: var(--panel); }
+    .plan-step:not(:last-child)::after { position: absolute; top: 28px; right: -5px; z-index: 2; width: 9px; height: 9px; border-top: 1px solid var(--accent-2); border-right: 1px solid var(--accent-2); transform: rotate(45deg); content: ""; }
+    .plan-no { color: var(--accent-2); font-size: 11px; font-weight: 850; letter-spacing: .15em; }
+    .plan-step h3 { margin: 12px 0 6px; font-size: 15px; }
+    .plan-step p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin: 48px 0 18px; }
+    .section-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 38px); letter-spacing: -.055em; }
+    .section-heading p { max-width: 480px; margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 17px; }
+    .search-wrap { position: relative; flex: 1 1 300px; }
+    .search-wrap span { position: absolute; top: 50%; left: 14px; color: var(--muted); transform: translateY(-50%); }
+    .search { width: 100%; min-height: 43px; padding: 10px 14px 10px 39px; border: 1px solid var(--line); border-radius: 14px; outline: none; color: var(--ink); background: var(--panel); }
+    .search:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(167,139,250,.12); }
+    .filter { min-height: 43px; padding: 8px 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: var(--panel); font-size: 12px; }
+    .filter.active { border-color: var(--accent); color: var(--ink); background: rgba(167,139,250,.13); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .theme-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); transition: .25s ease; }
+    .theme-card:hover { border-color: rgba(167,139,250,.55); box-shadow: var(--shadow); transform: translateY(-4px); }
+    .theme-card.is-hidden { display: none; }
+    .theme-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 22px 22px 15px; }
+    .theme-index { display: grid; width: 40px; height: 40px; place-items: center; border-radius: 13px; color: #11172d; background: var(--card-color, var(--lime)); font-size: 12px; font-weight: 900; }
+    .theme-card h3 { margin: 0; font-size: 20px; letter-spacing: -.04em; }
+    .theme-card .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .hours { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .theme-card-body { padding: 0 22px 22px; }
+    .theme-card-body > p { color: var(--muted); font-size: 13px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+    .tag { padding: 4px 8px; border-radius: 7px; color: var(--ink); background: rgba(103,232,249,.08); font-size: 10px; }
+    .theme-details { display: grid; gap: 14px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .detail h4 { margin: 0 0 7px; color: var(--ink); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .detail ul { margin: 0; padding-left: 17px; color: var(--muted); font-size: 12px; }
+    .detail li + li { margin-top: 5px; }
+    .formula { margin: 12px 0; padding: 12px 14px; border-left: 3px solid var(--card-color, var(--accent)); border-radius: 9px; color: var(--ink); background: rgba(255,255,255,.04); font-family: "SFMono-Regular", Consolas, monospace; font-size: 12px; }
+    .checklist { display: grid; gap: 7px; }
+    .check-item { display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 12px; }
+    .check-item input { flex: 0 0 auto; margin-top: 4px; accent-color: var(--lime); }
+    .check-item input:checked + span { color: var(--ink); text-decoration: line-through; text-decoration-color: var(--accent); }
+
+    .concept-band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+    .concept { padding: 18px; border: 1px solid var(--line); border-radius: 17px; background: var(--panel); }
+    .concept .symbol { color: var(--accent-2); font-size: 22px; }
+    .concept h3 { margin: 8px 0 5px; font-size: 15px; }
+    .concept p { margin: 0; color: var(--muted); font-size: 12px; }
+
+    .review-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; }
+    .review-panel { padding: 23px; border: 1px solid var(--line); border-radius: 20px; background: var(--panel); }
+    .review-panel h3 { margin: 0 0 16px; font-size: 18px; letter-spacing: -.03em; }
+    details { padding: 12px 0; border-top: 1px solid var(--line); }
+    details:first-of-type { border-top: 0; }
+    summary { cursor: pointer; color: var(--ink); font-size: 13px; font-weight: 700; }
+    details p { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+
+    .quiz { display: grid; gap: 16px; }
+    .question { padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); }
+    .question p { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
+    .answers { display: grid; gap: 6px; }
+    .answer { padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); background: transparent; text-align: left; font-size: 12px; }
+    .answer:hover { border-color: var(--accent-2); color: var(--ink); }
+    .answer.correct { border-color: var(--lime); color: var(--ink); background: rgba(190,242,100,.1); }
+    .answer.wrong { border-color: var(--rose); background: rgba(253,164,175,.09); }
+    .feedback { display: none; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .feedback.show { display: block; }
+
+    .closing { display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: center; margin-top: 42px; padding: 24px 28px; }
+    .closing h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.04em; }
+    .closing p { margin: 0; color: var(--muted); font-size: 13px; }
+    .closing .soft-btn { white-space: nowrap; }
+    .footnote { margin: 22px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 86px minmax(0, 1fr); }
+      .sidebar { padding: 20px 10px; }
+      .brand { justify-content: center; }
+      .brand-copy, .nav-label, .nav a span:not(.nav-no), .sidebar-bottom { display: none; }
+      .nav a { justify-content: center; padding: 12px; }
+      .nav-no { width: auto; }
+    }
+    @media (max-width: 780px) {
+      .app-shell { display: block; }
+      .sidebar { position: sticky; width: 100%; height: auto; padding: 9px 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { display: none; }
+      .nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+      .nav a { flex: 0 0 auto; justify-content: flex-start; padding: 8px 10px; }
+      .nav a span:not(.nav-no) { display: inline; }
+      .nav-label, .sidebar-bottom { display: none; }
+      .main { padding: 18px 14px 48px; }
+      .hero, .review-grid { grid-template-columns: 1fr; }
+      .progress-card { min-height: 230px; }
+      .study-plan { grid-template-columns: repeat(2, 1fr); }
+      .plan-step:nth-child(2)::after { display: none; }
+      .theme-grid, .concept-band { grid-template-columns: 1fr; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 8px; text-align: left; }
+      .closing { grid-template-columns: 1fr; }
+    }
+    @media print {
+      :root { --bg: white; --panel: white; --panel-solid: white; --ink: #111827; --muted: #4b5563; --line: #d1d5db; }
+      body { background: white; }
+      .sidebar, .top-actions, .toolbar, .quiz, .closing .soft-btn { display: none !important; }
+      .app-shell { display: block; }
+      .main { padding: 0; }
+      .hero, .theme-card, .review-panel, .closing { box-shadow: none; break-inside: avoid; }
+      .theme-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação do guia">
+      <div class="brand">
+        <div class="brand-mark">∑</div>
+        <div class="brand-copy"><strong>Atlas Contábil</strong><span>guia de estudos</span></div>
+      </div>
+      <p class="nav-label">Navegue</p>
+      <nav class="nav">
+        <a class="active" href="#inicio"><span class="nav-no">00</span><span>Visão geral</span></a>
+        <a href="#temas"><span class="nav-no">01</span><span>Temas</span></a>
+        <a href="#mapa"><span class="nav-no">02</span><span>Mapa mental</span></a>
+        <a href="#revisao"><span class="nav-no">03</span><span>Revisão</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-progress">
+          <div class="mini-progress-head"><span>Seu progresso</span><b id="miniPercent">0%</b></div>
+          <div class="progress-bar"><span id="miniBar"></span></div>
+        </div>
+        <button class="soft-btn" id="resetProgress" style="width:100%;font-size:11px">Recomeçar checklist</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar" id="inicio">
+        <div class="breadcrumb">Introdução à Contabilidade <span>/</span> trilha de aprendizagem</div>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeToggle" title="Alternar tema" aria-label="Alternar tema">☼</button>
+          <button class="icon-btn" onclick="window.print()" title="Imprimir guia" aria-label="Imprimir guia">↧</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">guia interativo · 80 horas-aula</div>
+          <h1>Aprenda a ler a empresa como quem lê um <em>mapa.</em></h1>
+          <p>Uma trilha compacta para conectar patrimônio, lançamentos, estoques e demonstrações contábeis às decisões reais de uma organização.</p>
+          <div class="hero-meta">
+            <span class="pill"><b>8</b> temas centrais</span>
+            <span class="pill"><b>21</b> exercícios-base</span>
+            <span class="pill"><b>2</b> avaliações</span>
+          </div>
+        </div>
+        <div class="progress-card">
+          <div class="progress-ring" id="progressRing"><div class="progress-value" id="progressValue">0%</div></div>
+          <h3>Trilha concluída</h3>
+          <p>Marque os pontos estudados em cada tema.</p>
+        </div>
+      </section>
+
+      <section class="study-plan" aria-label="Como usar o guia">
+        <div class="plan-step"><div class="plan-no">01 · ENTENDA</div><h3>Comece pelo contexto</h3><p>Leia a pergunta central de cada tema antes dos detalhes.</p></div>
+        <div class="plan-step"><div class="plan-no">02 · CONECTE</div><h3>Monte as relações</h3><p>Use fórmulas, exemplos e o mapa mental para ligar os conceitos.</p></div>
+        <div class="plan-step"><div class="plan-no">03 · PRATIQUE</div><h3>Resolva os exercícios</h3><p>Registre, confira e explique o raciocínio em voz alta.</p></div>
+        <div class="plan-step"><div class="plan-no">04 · REVISE</div><h3>Teste seu domínio</h3><p>Volte aos checklists e faça as perguntas rápidas de revisão.</p></div>
+      </section>
+
+      <section id="temas">
+        <div class="section-heading">
+          <div><div class="eyebrow">conteúdo organizado</div><h2>Oito temas para dominar a base</h2></div>
+          <p>Use a busca para encontrar um conceito específico ou filtre por tipo de estudo.</p>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><span>⌕</span><input class="search" id="searchInput" type="search" placeholder="Buscar: débito, estoque, patrimônio..." aria-label="Buscar conteúdo"></div>
+          <button class="filter active" data-filter="all">Todos</button>
+          <button class="filter" data-filter="conceito">Conceitos</button>
+          <button class="filter" data-filter="pratica">Prática</button>
+          <button class="filter" data-filter="revisao">Revisão</button>
+        </div>
+
+        <div class="theme-grid" id="themeGrid">
+          <article class="theme-card" data-tags="conceito revisao" data-search="história contabilidade contabilidade mundo negócios teoria agência assimetria informação risco incerteza IFRS IASB CPC reconhecimento mensuração evidenciação">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#bef264">01</div><div><h3>O que a Contabilidade resolve?</h3><p class="subtitle">Origem, função e linguagem dos negócios</p></div></div><span class="hours">9 h-a</span></div>
+            <div class="theme-card-body">
+              <p>A Contabilidade reduz a distância entre quem administra, quem investe, quem empresta e quem precisa decidir.</p>
+              <div class="tag-row"><span class="tag">história</span><span class="tag">usuários</span><span class="tag">IFRS/CPC</span><span class="tag">decisão</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Ideias-chave</h4><ul><li>Do sistema de partidas dobradas às normas internacionais.</li><li>Assimetria informacional, conflito de agência, risco e incerteza.</li><li>Processo contábil: reconhecer, mensurar e evidenciar.</li><li>Objeto, objetivos, campos de atuação e funções do contador.</li></ul></div>
+                <div class="detail"><h4>Pergunta-guia</h4><p>Que informação torna uma decisão econômica mais segura e comparável?</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Expliquei por que a informação contábil é necessária.</span></label><label class="check-item"><input type="checkbox"><span>Diferenciei risco de incerteza.</span></label><label class="check-item"><input type="checkbox"><span>Descrevi reconhecimento, mensuração e evidenciação.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica revisao" data-search="patrimônio ativo passivo patrimônio líquido balanço origens aplicações bens direitos obrigações receita despesa resultado lucro prejuízo situação líquida">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#67e8f9">02</div><div><h3>Patrimônio e suas variações</h3><p class="subtitle">A fotografia econômica da entidade</p></div></div><span class="hours">11 h-a</span></div>
+            <div class="theme-card-body">
+              <p>Patrimônio é o conjunto de recursos, direitos e obrigações que pode ser observado em uma estrutura equilibrada.</p>
+              <div class="formula">Ativo = Passivo + Patrimônio Líquido</div>
+              <div class="tag-row"><span class="tag">balanço</span><span class="tag">equação</span><span class="tag">resultado</span><span class="tag">exercícios 1–2</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Ideias-chave</h4><ul><li>Ativo: bens e direitos controlados pela entidade.</li><li>Passivo: obrigações presentes com terceiros.</li><li>Patrimônio líquido: interesse residual dos proprietários.</li><li>Receita aumenta o PL; despesa reduz o PL, respeitando o regime de competência.</li><li>Resultado = Receitas − Despesas: lucro, prejuízo ou equilíbrio.</li></ul></div>
+                <div class="detail"><h4>Exemplo-relâmpago</h4><p>Se Ativo = R$ 80.000 e Passivo = R$ 30.000, então PL = R$ 50.000.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Classifiquei bens, direitos e obrigações.</span></label><label class="check-item"><input type="checkbox"><span>Montei um Balanço Patrimonial simples.</span></label><label class="check-item"><input type="checkbox"><span>Expliquei como receita e despesa alteram o PL.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica revisao" data-search="escrituração contas plano de contas diário razão caixa razonete débito crédito partidas dobradas lançamento regime caixa competência balancete encerramento DRE">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#fdba74">03</div><div><h3>Escrituração e método</h3><p class="subtitle">Como os fatos viram registros</p></div></div><span class="hours">15 h-a</span></div>
+            <div class="theme-card-body">
+              <p>A escrituração transforma documentos e fatos contábeis em registros rastreáveis, ordenados e úteis para as demonstrações.</p>
+              <div class="formula">Total de débitos = Total de créditos</div>
+              <div class="tag-row"><span class="tag">razonetes</span><span class="tag">partidas dobradas</span><span class="tag">balancete</span><span class="tag">exercícios 3–7</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Roteiro de um lançamento</h4><ul><li>Identifique o fato e as contas afetadas.</li><li>Classifique cada conta: ativo, passivo, PL, receita ou despesa.</li><li>Defina débito e crédito conforme a natureza da conta.</li><li>Registre data, contas, histórico e valor.</li><li>Confira a igualdade dos valores e o efeito no patrimônio.</li></ul></div>
+                <div class="detail"><h4>Regra rápida</h4><p>Ativo aumenta no débito e diminui no crédito. Passivo e PL aumentam no crédito e diminuem no débito. Receitas normalmente têm saldo credor; despesas, saldo devedor.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Usei razonetes para acompanhar saldos.</span></label><label class="check-item"><input type="checkbox"><span>Registrei um fato pelo método das partidas dobradas.</span></label><label class="check-item"><input type="checkbox"><span>Preparei balancete e encerramento das contas de resultado.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito revisao" data-search="informação contábil estrutura conceitual CPC 00 relevância representação fidedigna comparabilidade verificação tempestividade compreensibilidade continuidade reconhecimento custo benefício">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#fda4af">04</div><div><h3>Informação contábil útil</h3><p class="subtitle">Qualidade antes de quantidade</p></div></div><span class="hours">4 h-a</span></div>
+            <div class="theme-card-body">
+              <p>Uma informação só é útil quando pode fazer diferença na decisão e representar fielmente o fenômeno econômico.</p>
+              <div class="tag-row"><span class="tag">CPC 00</span><span class="tag">relevância</span><span class="tag">fidedignidade</span><span class="tag">comparabilidade</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>As características</h4><ul><li>Fundamentais: relevância e representação fidedigna.</li><li>De melhoria: comparabilidade, capacidade de verificação, tempestividade e compreensibilidade.</li><li>As informações devem respeitar a relação custo-benefício.</li><li>Continuidade, elementos das demonstrações e critérios de reconhecimento completam a estrutura.</li></ul></div>
+                <div class="detail"><h4>Memória útil</h4><p><b>Relevante</b> ajuda a decidir; <b>fidedigna</b> representa o que aconteceu; as características de melhoria tornam a informação mais utilizável.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Separei características fundamentais das de melhoria.</span></label><label class="check-item"><input type="checkbox"><span>Expliquei materialidade e representação fidedigna.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica revisao" data-search="disponibilidades caixa fundo fixo banco numerário trânsito liquidez imediata conciliação bancária moedas digitais contas receber clientes outros créditos PECLD perdas estimadas securitização exercícios 8 9 10 11 12">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#c4b5fd">05</div><div><h3>Disponibilidades e recebíveis</h3><p class="subtitle">Dinheiro disponível e valores a realizar</p></div></div><span class="hours">6 h-a</span></div>
+            <div class="theme-card-body">
+              <p>O foco é distinguir o dinheiro já disponível dos direitos que ainda dependem de recebimento, cobrança ou avaliação.</p>
+              <div class="tag-row"><span class="tag">caixa</span><span class="tag">conciliação</span><span class="tag">clientes</span><span class="tag">PECLD</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Conteúdos essenciais</h4><ul><li>Caixa, fundo fixo, depósitos à vista, numerário em trânsito e aplicações de liquidez imediata.</li><li>Conciliação: compare extrato bancário, razão e pendências.</li><li>Contas a receber de clientes, títulos e outros créditos.</li><li>Perdas estimadas com créditos de clientes e critérios de avaliação.</li></ul></div>
+                <div class="detail"><h4>Passo de conciliação</h4><p>Saldo do banco → identifique lançamentos ainda não registrados → registre tarifas, cobranças e juros → confira o saldo contábil ajustado.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Reconciliei um extrato com o livro Razão.</span></label><label class="check-item"><input type="checkbox"><span>Diferenciei disponibilidade de conta a receber.</span></label><label class="check-item"><input type="checkbox"><span>Expliquei a função da PECLD.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica revisao" data-search="estoques CPC 16 inventário periódico permanente preço específico PEPS FIFO média ponderada móvel MPM custo valor realizável líquido devoluções abatimentos descontos comerciais financeiros ICMS PIS COFINS exercícios 13 14 15 16 17 18">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#86efac">06</div><div><h3>Estoques e resultado bruto</h3><p class="subtitle">Do movimento físico ao custo contábil</p></div></div><span class="hours">16 h-a</span></div>
+            <div class="theme-card-body">
+              <p>Estoque é um dos pontos em que quantidade, preço, imposto e timing se encontram. Por isso, o controle precisa ser sistemático.</p>
+              <div class="formula">Resultado bruto = Receita de vendas − Custo das mercadorias vendidas</div>
+              <div class="tag-row"><span class="tag">CPC 16</span><span class="tag">PEPS</span><span class="tag">MPM</span><span class="tag">tributação</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Trilha do estoque</h4><ul><li>Reconhecimento e mensuração pelo custo, limitado ao valor realizável líquido.</li><li>Inventário periódico: custo apurado ao final do período.</li><li>Inventário permanente: entradas e saídas acompanhadas continuamente.</li><li>Critérios: preço específico, PEPS e média ponderada móvel.</li><li>Devoluções, abatimentos, descontos e tributos devem ser refletidos corretamente.</li></ul></div>
+                <div class="detail"><h4>Ficha de controle</h4><p>Para cada entrada ou saída, acompanhe quantidade, custo unitário, custo total e saldo. No MPM, recalcule o custo médio após cada entrada.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Montei uma ficha PEPS e uma ficha MPM.</span></label><label class="check-item"><input type="checkbox"><span>Calculei CMV e resultado bruto.</span></label><label class="check-item"><input type="checkbox"><span>Registrei devolução, abatimento e imposto sobre mercadorias.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica" data-search="ativos especiais despesas antecipadas seguros apropriação competência avaliação evidenciação exercícios 19 20">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#f9a8d4">07</div><div><h3>Ativos especiais e antecipações</h3><p class="subtitle">Quando o pagamento vem antes do consumo</p></div></div><span class="hours">3 h-a</span></div>
+            <div class="theme-card-body">
+              <p>O pagamento não determina sozinho a despesa. O reconhecimento acompanha o período em que o benefício é consumido.</p>
+              <div class="formula">Despesa mensal do seguro = Valor contratado ÷ meses de cobertura</div>
+              <div class="tag-row"><span class="tag">competência</span><span class="tag">seguros</span><span class="tag">apropriação</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Raciocínio</h4><ul><li>No pagamento: debite o ativo “despesas antecipadas” e credite caixa/bancos ou obrigação.</li><li>Ao passar o tempo: debite a despesa e credite o ativo antecipado.</li><li>Classifique entre circulante e realizável a longo prazo conforme o período de consumo.</li></ul></div>
+                <div class="detail"><h4>Exemplo</h4><p>Seguro de R$ 1.200 por 12 meses: apropriação mensal de R$ 100. Após um mês, o ativo restante é R$ 1.100.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Registrei a contratação do seguro.</span></label><label class="check-item"><input type="checkbox"><span>Apropiei a despesa pelo regime de competência.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card" data-tags="conceito pratica revisao" data-search="ativo realizável longo prazo RLP circulante não circulante duplicatas títulos empréstimos coligadas ajuste valor presente AVP CPC 12 taxa efetiva juros exercício 21">
+            <div class="theme-card-top"><div style="display:flex;gap:13px"><div class="theme-index" style="--card-color:#93c5fd">08</div><div><h3>Realizável a longo prazo</h3><p class="subtitle">O valor do tempo nos recebíveis</p></div></div><span class="hours">4 h-a</span></div>
+            <div class="theme-card-body">
+              <p>Direitos com realização futura exigem classificação adequada e, quando relevante, consideração do valor do dinheiro no tempo.</p>
+              <div class="formula">VP = Fluxo futuro ÷ (1 + taxa)<sup>n</sup></div>
+              <div class="tag-row"><span class="tag">RLP</span><span class="tag">AVP</span><span class="tag">CPC 12</span><span class="tag">taxa efetiva</span></div>
+              <div class="theme-details">
+                <div class="detail"><h4>Conteúdos essenciais</h4><ul><li>Direitos realizáveis após o exercício seguinte ou após o ciclo operacional.</li><li>Exceções para operações não usuais com coligadas, controladas, diretores e acionistas.</li><li>Duplicatas, títulos, perdas estimadas, despesas antecipadas e empréstimos.</li><li>Ajuste a valor presente no reconhecimento inicial e apropriação dos juros ao longo do tempo.</li></ul></div>
+                <div class="detail"><h4>Exemplo de AVP</h4><p>R$ 20.000 a receber em 15 meses, a 2% ao mês: VP ≈ R$ 14.860,29; AVP ≈ R$ 5.139,71.</p></div>
+                <div class="detail"><h4>Checklist</h4><div class="checklist"><label class="check-item"><input type="checkbox"><span>Classifiquei um direito como circulante ou RLP.</span></label><label class="check-item"><input type="checkbox"><span>Calculei o valor presente de um fluxo futuro.</span></label><label class="check-item"><input type="checkbox"><span>Apropiei receita financeira pelo método da taxa efetiva.</span></label></div></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="mapa">
+        <div class="section-heading"><div><div class="eyebrow">visão de conjunto</div><h2>Mapa mental da disciplina</h2></div><p>Quando você entende o fluxo, cada tema deixa de ser uma lista isolada.</p></div>
+        <div class="concept-band">
+          <div class="concept"><div class="symbol">①</div><h3>Evento econômico</h3><p>Uma compra, venda, pagamento, financiamento ou apropriação altera — ou pode alterar — o patrimônio.</p></div>
+          <div class="concept"><div class="symbol">②</div><h3>Registro e mensuração</h3><p>As contas, os débitos, os créditos e os critérios de mensuração traduzem o evento em linguagem contábil.</p></div>
+          <div class="concept"><div class="symbol">③</div><h3>Informação para decidir</h3><p>Balancete, Balanço Patrimonial e DRE organizam os efeitos para usuários internos e externos.</p></div>
+        </div>
+      </section>
+
+      <section id="revisao">
+        <div class="section-heading"><div><div class="eyebrow">pausa ativa</div><h2>Revisão rápida</h2></div><p>Abra as respostas apenas depois de tentar explicar com suas próprias palavras.</p></div>
+        <div class="review-grid">
+          <div class="review-panel">
+            <h3>Perguntas essenciais</h3>
+            <details><summary>Por que o Balanço Patrimonial precisa fechar?</summary><p>Porque ele representa a igualdade entre aplicações de recursos (Ativo) e suas fontes (Passivo e Patrimônio Líquido): Ativo = Passivo + PL.</p></details>
+            <details><summary>Débito significa algo ruim?</summary><p>Não. Débito e crédito são lados do registro. O efeito depende da natureza da conta: um débito aumenta o Ativo, mas reduz Passivo e PL.</p></details>
+            <details><summary>Compra de estoque é despesa?</summary><p>Não necessariamente. A compra reconhece um ativo (estoque). O custo se torna despesa quando a mercadoria é vendida, compondo o CMV.</p></details>
+            <details><summary>Por que uma despesa antecipada começa no Ativo?</summary><p>Porque o pagamento ainda representa um benefício futuro. A despesa é apropriada à medida que o serviço ou cobertura é consumido.</p></details>
+            <details><summary>Quando um recebível exige ajuste a valor presente?</summary><p>Em operações de longo prazo ou de curto prazo quando o efeito for relevante, para refletir o valor do dinheiro no tempo e os riscos da operação.</p></details>
+          </div>
+
+          <div class="review-panel">
+            <h3>Mini-teste</h3>
+            <div class="quiz">
+              <div class="question"><p>1. Qual conta normalmente aumenta por crédito?</p><div class="answers"><button class="answer" data-correct="false">Caixa</button><button class="answer" data-correct="true">Fornecedores</button><button class="answer" data-correct="false">Estoque</button></div><div class="feedback">Passivo e PL normalmente aumentam por crédito.</div></div>
+              <div class="question"><p>2. No inventário permanente, o que acontece na venda?</p><div class="answers"><button class="answer" data-correct="false">Registra-se apenas a receita.</button><button class="answer" data-correct="true">Registra-se a receita e baixa-se o custo do estoque.</button><button class="answer" data-correct="false">Nenhum registro até o fim do período.</button></div><div class="feedback">A venda gera receita e o estoque vendido sai pelo CMV.</div></div>
+              <div class="question"><p>3. O que significa uma informação ser relevante?</p><div class="answers"><button class="answer" data-correct="true">Ela pode fazer diferença na decisão do usuário.</button><button class="answer" data-correct="false">Ela sempre precisa ser complexa.</button><button class="answer" data-correct="false">Ela deve ser divulgada sem considerar custos.</button></div><div class="feedback">Relevância está ligada ao potencial de influenciar decisões.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div><h2>Seu próximo passo é simples.</h2><p>Escolha um tema, marque o checklist e resolva pelo menos um exercício sem consultar a solução. Depois, explique o raciocínio em três frases.</p></div>
+        <button class="soft-btn" onclick="document.querySelector('#temas').scrollIntoView({behavior:'smooth'})">Voltar aos temas ↗</button>
+      </section>
+      <p class="footnote">Guia de estudos — Introdução à Contabilidade · conteúdo organizado a partir dos materiais da disciplina.</p>
+    </main>
+  </div>
+
+  <script>
+    const storageKey = 'atlas-contabil-progress-v1';
+    const checkboxes = [...document.querySelectorAll('.check-item input')];
+    const progressRing = document.getElementById('progressRing');
+    const progressValue = document.getElementById('progressValue');
+    const miniPercent = document.getElementById('miniPercent');
+    const miniBar = document.getElementById('miniBar');
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        checkboxes.forEach((box, index) => box.checked = Boolean(saved[index]));
+      } catch (error) { /* navegador sem armazenamento disponível */ }
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = checkboxes.filter(box => box.checked).length;
+      const percent = checkboxes.length ? Math.round(done / checkboxes.length * 100) : 0;
+      progressRing.style.setProperty('--progress', percent + '%');
+      progressValue.textContent = percent + '%';
+      miniPercent.textContent = percent + '%';
+      miniBar.style.width = percent + '%';
+      try { localStorage.setItem(storageKey, JSON.stringify(checkboxes.map(box => box.checked))); } catch (error) { /* sem armazenamento */ }
+    }
+
+    checkboxes.forEach(box => box.addEventListener('change', updateProgress));
+    document.getElementById('resetProgress').addEventListener('click', () => {
+      checkboxes.forEach(box => box.checked = false);
+      updateProgress();
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const filters = [...document.querySelectorAll('.filter')];
+    let currentFilter = 'all';
+    const cards = [...document.querySelectorAll('.theme-card')];
+
+    function filterCards() {
+      const query = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const matchesText = !query || card.dataset.search.includes(query);
+        const matchesFilter = currentFilter === 'all' || card.dataset.tags.includes(currentFilter);
+        card.classList.toggle('is-hidden', !(matchesText && matchesFilter));
+      });
+    }
+
+    searchInput.addEventListener('input', filterCards);
+    filters.forEach(filter => filter.addEventListener('click', () => {
+      filters.forEach(item => item.classList.remove('active'));
+      filter.classList.add('active');
+      currentFilter = filter.dataset.filter;
+      filterCards();
+    }));
+
+    document.querySelectorAll('.answer').forEach(answer => answer.addEventListener('click', () => {
+      const question = answer.closest('.question');
+      question.querySelectorAll('.answer').forEach(item => item.classList.remove('correct', 'wrong'));
+      answer.classList.add(answer.dataset.correct === 'true' ? 'correct' : 'wrong');
+      question.querySelector('.feedback').classList.add('show');
+    }));
+
+    const root = document.documentElement;
+    const themeButton = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('atlas-contabil-theme');
+    if (savedTheme) root.dataset.theme = savedTheme;
+    themeButton.addEventListener('click', () => {
+      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+      if (next === 'dark') delete root.dataset.theme; else root.dataset.theme = next;
+      localStorage.setItem('atlas-contabil-theme', next);
+    });
+
+    const navLinks = [...document.querySelectorAll('.nav a')];
+    const sections = ['inicio', 'temas', 'mapa', 'revisao'].map(id => document.getElementById(id));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id));
+      });
+    }, { rootMargin: '-20% 0px -68% 0px' });
+    sections.forEach(section => section && observer.observe(section));
+
+    loadProgress();
+  </script>
+</body>
+</html>
